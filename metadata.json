@@ -1,0 +1,6 @@
+{
+  "name": "MarketMate AI",
+  "description": "Digital marketing analytics, content planning, campaign budgeting, smart advisor, and printable company analysis reports for IT teams and agencies.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,407 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Health check document for startup connectivity verification
+    match /test/connection {
+      allow get: if isSignedIn();
+      allow list, write: if false;
+    }
+
+    // --- Global Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isNonNegNumber(val) {
+      return (val is int || val is float) && val >= 0;
+    }
+
+    function isNullableNonNegNumber(val) {
+      return val == null || ((val is int || val is float) && val >= 0);
+    }
+
+    function isValidDateStr(val) {
+      return val is string && val.size() == 10 && val.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidStringList(arr, maxLen, maxItemLen) {
+      return arr is list
+        && arr.size() <= maxLen
+        && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= maxItemLen));
+    }
+
+    function isValidPlatform(val) {
+      return val in ['Instagram', 'LinkedIn', 'Facebook'];
+    }
+
+    function isValidFormat(val) {
+      return val in ['Reel', 'Carousel', 'Image', 'Video', 'Text', 'Story'];
+    }
+
+    function isValidGoal(val) {
+      return val in ['Awareness', 'Traffic', 'Leads', 'Conversions'];
+    }
+
+    // --- Validation Blueprints ---
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'email', 'displayName', 'onboardingCompleted', 'onboardingStep',
+          'lexiconPositive', 'lexiconNeutral', 'lexiconNegative', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'email', 'displayName', 'onboardingCompleted', 'onboardingStep',
+          'lexiconPositive', 'lexiconNeutral', 'lexiconNegative', 'createdAt', 'updatedAt'
+        ])
+        && data.uid == userId
+        && isValidId(data.uid)
+        && data.email is string && data.email.size() <= 320
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.onboardingCompleted is bool
+        && (data.onboardingStep is int || data.onboardingStep is float) && data.onboardingStep >= 0 && data.onboardingStep <= 3
+        && isValidStringList(data.lexiconPositive, 100, 40)
+        && isValidStringList(data.lexiconNeutral, 100, 40)
+        && isValidStringList(data.lexiconNegative, 100, 40)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCompany(data, userId, companyId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'name', 'industry', 'instagramHandle', 'linkedinHandle',
+          'facebookHandle', 'targetAudience', 'mainGoal', 'monthlyBudgetInr',
+          'followersCount', 'notes', 'isSample', 'auditHasBio', 'auditHasLink',
+          'auditHasHighlights', 'auditHasContact', 'auditConsistentBranding',
+          'auditNotes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'name', 'industry', 'instagramHandle', 'linkedinHandle',
+          'facebookHandle', 'targetAudience', 'mainGoal', 'monthlyBudgetInr',
+          'followersCount', 'notes', 'isSample', 'auditHasBio', 'auditHasLink',
+          'auditHasHighlights', 'auditHasContact', 'auditConsistentBranding',
+          'auditNotes', 'createdAt', 'updatedAt'
+        ])
+        && data.id == companyId
+        && data.ownerId == userId
+        && isValidId(data.id)
+        && isValidId(data.ownerId)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.industry is string && data.industry.size() <= 80
+        && data.instagramHandle is string && data.instagramHandle.size() <= 80
+        && data.linkedinHandle is string && data.linkedinHandle.size() <= 80
+        && data.facebookHandle is string && data.facebookHandle.size() <= 80
+        && data.targetAudience is string && data.targetAudience.size() <= 300
+        && isValidGoal(data.mainGoal)
+        && isNonNegNumber(data.monthlyBudgetInr)
+        && isNonNegNumber(data.followersCount)
+        && data.notes is string && data.notes.size() <= 2000
+        && data.isSample is bool
+        && data.auditHasBio is bool
+        && data.auditHasLink is bool
+        && data.auditHasHighlights is bool
+        && data.auditHasContact is bool
+        && data.auditConsistentBranding is bool
+        && data.auditNotes is string && data.auditNotes.size() <= 2000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMarketingPost(data, userId, companyId, postId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'companyId', 'date', 'hour', 'platform', 'format',
+          'caption', 'hashtags', 'likes', 'comments', 'shares', 'saves',
+          'views', 'reach', 'impressions', 'linkClicks', 'followersAtPost',
+          'isPublicOnly', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'companyId', 'date', 'hour', 'platform', 'format',
+          'caption', 'hashtags', 'likes', 'comments', 'shares', 'saves',
+          'views', 'reach', 'impressions', 'linkClicks', 'followersAtPost',
+          'isPublicOnly', 'createdAt', 'updatedAt'
+        ])
+        && data.id == postId
+        && data.ownerId == userId
+        && data.companyId == companyId
+        && isValidId(data.id)
+        && isValidDateStr(data.date)
+        && (data.hour == null || ((data.hour is int || data.hour is float) && data.hour >= 0 && data.hour <= 23))
+        && isValidPlatform(data.platform)
+        && isValidFormat(data.format)
+        && data.caption is string && data.caption.size() <= 3000
+        && isValidStringList(data.hashtags, 30, 64)
+        && isNonNegNumber(data.likes)
+        && isNonNegNumber(data.comments)
+        && isNullableNonNegNumber(data.shares)
+        && isNullableNonNegNumber(data.saves)
+        && isNullableNonNegNumber(data.views)
+        && isNullableNonNegNumber(data.reach)
+        && isNullableNonNegNumber(data.impressions)
+        && isNullableNonNegNumber(data.linkClicks)
+        && isNullableNonNegNumber(data.followersAtPost)
+        && data.isPublicOnly is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPlannerItem(data, userId, companyId, itemId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'companyId', 'date', 'time', 'platform', 'topic',
+          'format', 'caption', 'hashtags', 'campaignId', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'companyId', 'date', 'time', 'platform', 'topic',
+          'format', 'caption', 'hashtags', 'campaignId', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.id == itemId
+        && data.ownerId == userId
+        && data.companyId == companyId
+        && isValidId(data.id)
+        && isValidDateStr(data.date)
+        && data.time is string && data.time.size() <= 10
+        && isValidPlatform(data.platform)
+        && data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 200
+        && isValidFormat(data.format)
+        && data.caption is string && data.caption.size() <= 3000
+        && isValidStringList(data.hashtags, 30, 64)
+        && data.campaignId is string && data.campaignId.size() <= 128
+        && data.status in ['Draft', 'Planned', 'Published', 'Needs Review']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCampaign(data, userId, companyId, campaignId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'companyId', 'name', 'platform', 'goal',
+          'startDate', 'endDate', 'plannedBudget', 'actualSpend',
+          'impressions', 'clicks', 'leads', 'conversions', 'revenue',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'companyId', 'name', 'platform', 'goal',
+          'startDate', 'endDate', 'plannedBudget', 'actualSpend',
+          'impressions', 'clicks', 'leads', 'conversions', 'revenue',
+          'createdAt', 'updatedAt'
+        ])
+        && data.id == campaignId
+        && data.ownerId == userId
+        && data.companyId == companyId
+        && isValidId(data.id)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 160
+        && isValidPlatform(data.platform)
+        && isValidGoal(data.goal)
+        && isValidDateStr(data.startDate)
+        && isValidDateStr(data.endDate)
+        && isNonNegNumber(data.plannedBudget)
+        && isNonNegNumber(data.actualSpend)
+        && isNullableNonNegNumber(data.impressions)
+        && isNullableNonNegNumber(data.clicks)
+        && isNullableNonNegNumber(data.leads)
+        && isNullableNonNegNumber(data.conversions)
+        && isNullableNonNegNumber(data.revenue)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFeedbackItem(data, userId, companyId, feedbackId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'companyId', 'text', 'platform', 'date',
+          'sentiment', 'matchedKeywords', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'companyId', 'text', 'platform', 'date',
+          'sentiment', 'matchedKeywords', 'createdAt', 'updatedAt'
+        ])
+        && data.id == feedbackId
+        && data.ownerId == userId
+        && data.companyId == companyId
+        && isValidId(data.id)
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 1500
+        && data.platform in ['Instagram', 'LinkedIn', 'Facebook', 'Other']
+        && isValidDateStr(data.date)
+        && data.sentiment in ['Positive', 'Neutral', 'Negative']
+        && isValidStringList(data.matchedKeywords, 30, 40)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['onboardingCompleted', 'onboardingStep', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['lexiconPositive', 'lexiconNeutral', 'lexiconNegative', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt'])
+        );
+      allow delete: if isValidId(userId) && isVerifiedOwner(userId);
+
+      match /companies/{companyId} {
+        allow get: if isValidId(userId) && isValidId(companyId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(companyId)
+          && isVerifiedOwner(userId)
+          && isValidCompany(incoming(), userId, companyId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId) && isValidId(companyId)
+          && isVerifiedOwner(userId)
+          && isValidCompany(incoming(), userId, companyId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'industry', 'instagramHandle', 'linkedinHandle', 'facebookHandle',
+              'targetAudience', 'mainGoal', 'monthlyBudgetInr', 'followersCount', 'notes', 'updatedAt'
+            ])
+            || incoming().diff(existing()).affectedKeys().hasOnly([
+              'auditHasBio', 'auditHasLink', 'auditHasHighlights', 'auditHasContact',
+              'auditConsistentBranding', 'auditNotes', 'updatedAt'
+            ])
+          );
+        allow delete: if isValidId(userId) && isValidId(companyId) && isVerifiedOwner(userId);
+
+        match /posts/{postId} {
+          allow get: if isValidId(userId) && isValidId(companyId) && isValidId(postId) && isOwner(userId);
+          allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+          allow create: if isValidId(userId) && isValidId(companyId) && isValidId(postId)
+            && isVerifiedOwner(userId)
+            && isValidMarketingPost(incoming(), userId, companyId, postId)
+            && incoming().createdAt == request.time
+            && incoming().updatedAt == request.time
+            && exists(/databases/$(database)/documents/users/$(userId)/companies/$(companyId));
+          allow update: if isValidId(userId) && isValidId(companyId) && isValidId(postId)
+            && isVerifiedOwner(userId)
+            && isValidMarketingPost(incoming(), userId, companyId, postId)
+            && incoming().id == existing().id
+            && incoming().ownerId == existing().ownerId
+            && incoming().companyId == existing().companyId
+            && incoming().createdAt == existing().createdAt
+            && incoming().updatedAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'date', 'hour', 'platform', 'format', 'caption', 'hashtags',
+              'likes', 'comments', 'shares', 'saves', 'views', 'reach',
+              'impressions', 'linkClicks', 'followersAtPost', 'isPublicOnly', 'updatedAt'
+            ]);
+          allow delete: if isValidId(userId) && isValidId(companyId) && isValidId(postId) && isVerifiedOwner(userId);
+        }
+
+        match /planner/{itemId} {
+          allow get: if isValidId(userId) && isValidId(companyId) && isValidId(itemId) && isOwner(userId);
+          allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+          allow create: if isValidId(userId) && isValidId(companyId) && isValidId(itemId)
+            && isVerifiedOwner(userId)
+            && isValidPlannerItem(incoming(), userId, companyId, itemId)
+            && incoming().createdAt == request.time
+            && incoming().updatedAt == request.time
+            && exists(/databases/$(database)/documents/users/$(userId)/companies/$(companyId));
+          allow update: if isValidId(userId) && isValidId(companyId) && isValidId(itemId)
+            && isVerifiedOwner(userId)
+            && isValidPlannerItem(incoming(), userId, companyId, itemId)
+            && incoming().id == existing().id
+            && incoming().ownerId == existing().ownerId
+            && incoming().companyId == existing().companyId
+            && incoming().createdAt == existing().createdAt
+            && incoming().updatedAt == request.time
+            && (
+              incoming().diff(existing()).affectedKeys().hasOnly(['date', 'updatedAt'])
+              || incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+              || incoming().diff(existing()).affectedKeys().hasOnly([
+                'date', 'time', 'platform', 'topic', 'format', 'caption',
+                'hashtags', 'campaignId', 'status', 'updatedAt'
+              ])
+            );
+          allow delete: if isValidId(userId) && isValidId(companyId) && isValidId(itemId) && isVerifiedOwner(userId);
+        }
+
+        match /campaigns/{campaignId} {
+          allow get: if isValidId(userId) && isValidId(companyId) && isValidId(campaignId) && isOwner(userId);
+          allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+          allow create: if isValidId(userId) && isValidId(companyId) && isValidId(campaignId)
+            && isVerifiedOwner(userId)
+            && isValidCampaign(incoming(), userId, companyId, campaignId)
+            && incoming().createdAt == request.time
+            && incoming().updatedAt == request.time
+            && exists(/databases/$(database)/documents/users/$(userId)/companies/$(companyId));
+          allow update: if isValidId(userId) && isValidId(companyId) && isValidId(campaignId)
+            && isVerifiedOwner(userId)
+            && isValidCampaign(incoming(), userId, companyId, campaignId)
+            && incoming().id == existing().id
+            && incoming().ownerId == existing().ownerId
+            && incoming().companyId == existing().companyId
+            && incoming().createdAt == existing().createdAt
+            && incoming().updatedAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'platform', 'goal', 'startDate', 'endDate', 'plannedBudget',
+              'actualSpend', 'impressions', 'clicks', 'leads', 'conversions', 'revenue', 'updatedAt'
+            ]);
+          allow delete: if isValidId(userId) && isValidId(companyId) && isValidId(campaignId) && isVerifiedOwner(userId);
+        }
+
+        match /feedback/{feedbackId} {
+          allow get: if isValidId(userId) && isValidId(companyId) && isValidId(feedbackId) && isOwner(userId);
+          allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+          allow create: if isValidId(userId) && isValidId(companyId) && isValidId(feedbackId)
+            && isVerifiedOwner(userId)
+            && isValidFeedbackItem(incoming(), userId, companyId, feedbackId)
+            && incoming().createdAt == request.time
+            && incoming().updatedAt == request.time
+            && exists(/databases/$(database)/documents/users/$(userId)/companies/$(companyId));
+          allow update: if isValidId(userId) && isValidId(companyId) && isValidId(feedbackId)
+            && isVerifiedOwner(userId)
+            && isValidFeedbackItem(incoming(), userId, companyId, feedbackId)
+            && incoming().id == existing().id
+            && incoming().ownerId == existing().ownerId
+            && incoming().companyId == existing().companyId
+            && incoming().createdAt == existing().createdAt
+            && incoming().updatedAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'text', 'platform', 'date', 'sentiment', 'matchedKeywords', 'updatedAt'
+            ]);
+          allow delete: if isValidId(userId) && isValidId(companyId) && isValidId(feedbackId) && isVerifiedOwner(userId);
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,270 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile, onboarding progress, and custom feedback sentiment lexicon.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 320 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "onboardingCompleted": { "type": "boolean" },
+        "onboardingStep": { "type": "number" },
+        "lexiconPositive": { "type": "array" },
+        "lexiconNeutral": { "type": "array" },
+        "lexiconNegative": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "onboardingCompleted",
+        "onboardingStep",
+        "lexiconPositive",
+        "lexiconNeutral",
+        "lexiconNegative",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Company": {
+      "title": "Company",
+      "description": "A company or client workspace managed by the user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "industry": { "type": "string", "maxLength": 80 },
+        "instagramHandle": { "type": "string", "maxLength": 80 },
+        "linkedinHandle": { "type": "string", "maxLength": 80 },
+        "facebookHandle": { "type": "string", "maxLength": 80 },
+        "targetAudience": { "type": "string", "maxLength": 300 },
+        "mainGoal": { "type": "string", "enum": ["Awareness", "Traffic", "Leads", "Conversions"] },
+        "monthlyBudgetInr": { "type": "number" },
+        "followersCount": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "isSample": { "type": "boolean" },
+        "auditHasBio": { "type": "boolean" },
+        "auditHasLink": { "type": "boolean" },
+        "auditHasHighlights": { "type": "boolean" },
+        "auditHasContact": { "type": "boolean" },
+        "auditConsistentBranding": { "type": "boolean" },
+        "auditNotes": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "name",
+        "industry",
+        "instagramHandle",
+        "linkedinHandle",
+        "facebookHandle",
+        "targetAudience",
+        "mainGoal",
+        "monthlyBudgetInr",
+        "followersCount",
+        "notes",
+        "isSample",
+        "auditHasBio",
+        "auditHasLink",
+        "auditHasHighlights",
+        "auditHasContact",
+        "auditConsistentBranding",
+        "auditNotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MarketingPost": {
+      "title": "MarketingPost",
+      "description": "Published post performance record entered manually or imported from CSV/XLSX.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "companyId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "hour": { "type": "number" },
+        "platform": { "type": "string", "enum": ["Instagram", "LinkedIn", "Facebook"] },
+        "format": { "type": "string", "enum": ["Reel", "Carousel", "Image", "Video", "Text", "Story"] },
+        "caption": { "type": "string", "maxLength": 3000 },
+        "hashtags": { "type": "array" },
+        "likes": { "type": "number" },
+        "comments": { "type": "number" },
+        "shares": { "type": "number" },
+        "saves": { "type": "number" },
+        "views": { "type": "number" },
+        "reach": { "type": "number" },
+        "impressions": { "type": "number" },
+        "linkClicks": { "type": "number" },
+        "followersAtPost": { "type": "number" },
+        "isPublicOnly": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "companyId",
+        "date",
+        "hour",
+        "platform",
+        "format",
+        "caption",
+        "hashtags",
+        "likes",
+        "comments",
+        "shares",
+        "saves",
+        "views",
+        "reach",
+        "impressions",
+        "linkClicks",
+        "followersAtPost",
+        "isPublicOnly",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PlannerItem": {
+      "title": "PlannerItem",
+      "description": "Scheduled or drafted content calendar item.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "companyId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "time": { "type": "string", "maxLength": 10 },
+        "platform": { "type": "string", "enum": ["Instagram", "LinkedIn", "Facebook"] },
+        "topic": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "format": { "type": "string", "enum": ["Reel", "Carousel", "Image", "Video", "Text", "Story"] },
+        "caption": { "type": "string", "maxLength": 3000 },
+        "hashtags": { "type": "array" },
+        "campaignId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["Draft", "Planned", "Published", "Needs Review"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "companyId",
+        "date",
+        "time",
+        "platform",
+        "topic",
+        "format",
+        "caption",
+        "hashtags",
+        "campaignId",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Campaign": {
+      "title": "Campaign",
+      "description": "Marketing campaign budget and performance metrics.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "companyId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "platform": { "type": "string", "enum": ["Instagram", "LinkedIn", "Facebook"] },
+        "goal": { "type": "string", "enum": ["Awareness", "Traffic", "Leads", "Conversions"] },
+        "startDate": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "endDate": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "plannedBudget": { "type": "number" },
+        "actualSpend": { "type": "number" },
+        "impressions": { "type": "number" },
+        "clicks": { "type": "number" },
+        "leads": { "type": "number" },
+        "conversions": { "type": "number" },
+        "revenue": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "companyId",
+        "name",
+        "platform",
+        "goal",
+        "startDate",
+        "endDate",
+        "plannedBudget",
+        "actualSpend",
+        "impressions",
+        "clicks",
+        "leads",
+        "conversions",
+        "revenue",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FeedbackItem": {
+      "title": "FeedbackItem",
+      "description": "Customer comment analyzed with transparent keyword-based sentiment classification.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "companyId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "text": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "platform": { "type": "string", "enum": ["Instagram", "LinkedIn", "Facebook", "Other"] },
+        "date": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "sentiment": { "type": "string", "enum": ["Positive", "Neutral", "Negative"] },
+        "matchedKeywords": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "companyId",
+        "text",
+        "platform",
+        "date",
+        "sentiment",
+        "matchedKeywords",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile, onboarding state, and sentiment lexicon."
+    },
+    "/users/{userId}/companies/{companyId}": {
+      "schema": { "$ref": "#/entities/Company" },
+      "description": "Companies/clients owned by the authenticated user."
+    },
+    "/users/{userId}/companies/{companyId}/posts/{postId}": {
+      "schema": { "$ref": "#/entities/MarketingPost" },
+      "description": "Marketing posts belonging to a company."
+    },
+    "/users/{userId}/companies/{companyId}/planner/{itemId}": {
+      "schema": { "$ref": "#/entities/PlannerItem" },
+      "description": "Scheduled content calendar items belonging to a company."
+    },
+    "/users/{userId}/companies/{companyId}/campaigns/{campaignId}": {
+      "schema": { "$ref": "#/entities/Campaign" },
+      "description": "Marketing campaigns and budgets belonging to a company."
+    },
+    "/users/{userId}/companies/{companyId}/feedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/FeedbackItem" },
+      "description": "Customer feedback comments belonging to a company."
+    }
+  }
+}

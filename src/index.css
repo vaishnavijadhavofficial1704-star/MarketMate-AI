@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --mm-indigo: #1F1B3A;
+    --mm-coral: #FF6B4A;
+    --mm-mint: #2EC4B6;
+    --mm-bg: #F4F5FA;
+    --mm-surface: #FFFFFF;
+    --mm-border: #E2E5F0;
+    --mm-text-muted: #5A5D76;
+  }
+
+  body {
+    font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+    background-color: #F4F5FA;
+    color: #1F1B3A;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  .font-mono-nums {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm 12mm;
+  }
+
+  body {
+    background: #FFFFFF !important;
+    color: #1F1B3A !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only-full {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+
+  .report-page-break {
+    page-break-before: always;
+    break-before: page;
+  }
+
+  .report-avoid-break {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+}
